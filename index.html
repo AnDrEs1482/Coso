@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoParts - Repuestos de Carros</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <img src="logo.png" alt="AutoParts Logo" class="logo-img">
+                <div class="logo-text">
+                    <h1>Auto-Parts RAYO</h1>
+                    <p>Repuestos Originales de Calidad</p>
+                </div>
+            </div>
+            <nav class="nav">
+                <a href="#inicio">Inicio</a>
+                <a href="#productos">Productos</a>
+                <a href="#contacto">Contacto</a>
+                <button class="btn-carrito" onclick="toggleCarrito()">
+                    🛒 Carrito (<span id="contador-carrito">0</span>)
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="inicio">
+        <div class="hero-content">
+            <h2>Los Mejores Repuestos para tu Vehículo</h2>
+            <p>Garantía de calidad y entrega rápida</p>
+            <button class="btn-primario" onclick="scrollTo('productos')">Ver Productos</button>
+        </div>
+    </section>
+
+    <!-- Buscador y Filtros Avanzados -->
+    <section class="filtros-section">
+        <div class="container">
+            <div class="filtros-contenedor">
+                <!-- Búsqueda -->
+                <div class="filtro-grupo">
+                    <label>🔍 Buscar</label>
+                    <input type="text" id="buscar" placeholder="Búsqueda por nombre..." onkeyup="aplicarFiltros()">
+                </div>
+
+                <!-- Categorías -->
+                <div class="filtro-grupo">
+                    <label>📦 Categoría</label>
+                    <div class="categorias-filtro">
+                        <button class="cat-btn activo" data-cat="" onclick="seleccionarCategoria('')">Todas</button>
+                        <button class="cat-btn" data-cat="motor" onclick="seleccionarCategoria('motor')">🛢️ Motor</button>
+                        <button class="cat-btn" data-cat="frenos" onclick="seleccionarCategoria('frenos')">🛑 Frenos</button>
+                        <button class="cat-btn" data-cat="suspension" onclick="seleccionarCategoria('suspension')">🔧 Suspensión</button>
+                        <button class="cat-btn" data-cat="electrica" onclick="seleccionarCategoria('electrica')">⚡ Eléctrica</button>
+                        <button class="cat-btn" data-cat="accesorios" onclick="seleccionarCategoria('accesorios')">🎁 Accesorios</button>
+                    </div>
+                </div>
+
+                <!-- Rango de Precio -->
+                <div class="filtro-grupo">
+                    <label>💰 Precio: $<span id="precio-min-value">0</span> - $<span id="precio-max-value">300</span></label>
+                    <div class="rango-precio">
+                        <input type="range" id="precio-min" min="0" max="300" value="0" oninput="aplicarFiltros()">
+                        <input type="range" id="precio-max" min="0" max="300" value="300" oninput="aplicarFiltros()">
+                    </div>
+                </div>
+
+                <!-- Ordenar -->
+                <div class="filtro-grupo">
+                    <label>📊 Ordenar por</label>
+                    <select id="ordenar" onchange="aplicarFiltros()">
+                        <option value="relevancia">Relevancia</option>
+                        <option value="precio-asc">Precio: Menor a Mayor</option>
+                        <option value="precio-desc">Precio: Mayor a Menor</option>
+                        <option value="nombre">Nombre (A-Z)</option>
+                    </select>
+                </div>
+
+                <!-- Botón Limpiar -->
+                <button class="btn-limpiar" onclick="limpiarFiltros()">🔄 Limpiar Filtros</button>
+            </div>
+            <div class="resultados-info" id="resultados-info"></div>
+        </div>
+    </section>
+
+    <!-- Productos -->
+    <section class="productos" id="productos">
+        <div class="container">
+            <!-- Pestañas de Categorías -->
+            <div class="pestanas-contenedor">
+                <button class="pestana-btn activa" data-pestana="carros" onclick="cambiarPestana('carros')">
+                    🚗 Repuestos Carros
+                </button>
+                <button class="pestana-btn" data-pestana="motos" onclick="cambiarPestana('motos')">
+                    🏍️ Repuestos Motos
+                </button>
+                <button class="pestana-btn" data-pestana="pesado" onclick="cambiarPestana('pesado')">
+                    🚚 Transporte Pesado
+                </button>
+                <button class="pestana-btn" data-pestana="encargos" onclick="cambiarPestana('encargos')">
+                    📋 Encargos Especiales
+                </button>
+            </div>
+
+            <h2>Nuestro Catálogo</h2>
+            <div class="grid-productos" id="grid-productos">
+                <!-- Productos se generan con JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Carrito de Compras -->
+    <aside class="carrito-panel" id="carrito-panel">
+        <div class="carrito-header">
+            <h3>Carrito de Compras</h3>
+            <button class="btn-cerrar" onclick="toggleCarrito()">✕</button>
+        </div>
+        <div class="carrito-items" id="carrito-items">
+            <p class="carrito-vacio">Tu carrito está vacío</p>
+        </div>
+        <div class="carrito-footer">
+            <div class="total">
+                <strong>Total:</strong>
+                <span id="total-precio">$0.00</span>
+            </div>
+            <button class="btn-primario" id="btn-comprar" onclick="comprar()" disabled>Comprar Ahora</button>
+            <button class="btn-secundario" onclick="limpiarCarrito()">Limpiar Carrito</button>
+        </div>
+    </aside>
+
+    <!-- Footer -->
+    <footer class="footer" id="contacto">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>📞 Contacto</h4>
+                    <p>Teléfono: +503 2000-0000</p>
+                    <p>Email: info@autoparts.com</p>
+                </div>
+                <div class="footer-section">
+                    <h4>⏰ Horario</h4>
+                    <p>Lunes - Viernes: 8:00 - 18:00</p>
+                    <p>Sábado: 9:00 - 14:00</p>
+                </div>
+                <div class="footer-section">
+                    <h4>📍 Ubicación</h4>
+                    <p>Calle Principal #123</p>
+                    <p>San Salvador, El Salvador</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 AutoParts - Todos los derechos reservados</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Base de datos de productos
+        const productos = [
+            { id: 1, nombre: 'Pastillas de Freno', precio: 25.00, categoria: 'frenos', tipo: 'carros', imagen: '�' },
+            { id: 2, nombre: 'Aceite Motor 5W-30', precio: 35.00, categoria: 'motor', imagen: '🛢️' },
+            { id: 3, nombre: 'Filtro de Aire', precio: 18.50, categoria: 'motor', imagen: '🌬️' },
+            { id: 4, nombre: 'Pastillas Traseras', precio: 22.00, categoria: 'frenos', tipo: 'carros', imagen: '🔲' },
+            { id: 5, nombre: 'Amortiguadores', precio: 120.00, categoria: 'suspension', imagen: '🔧' },
+            { id: 6, nombre: 'Batería 12V', precio: 85.00, categoria: 'electrica', imagen: '🔋' },
+            { id: 7, nombre: 'Correa de Distribución', precio: 45.00, categoria: 'motor', imagen: '⚙️' },
+            { id: 8, nombre: 'Cables de Bujía', precio: 30.00, categoria: 'electrica', imagen: '🔌' },
+            { id: 9, nombre: 'Tapicería Asientos', precio: 150.00, categoria: 'accesorios', imagen: '🪑' },
+            { id: 10, nombre: 'Espejo Lateral', precio: 40.00, categoria: 'accesorios', imagen: '🪞' },
+            { id: 11, nombre: 'Disco de Freno', precio: 65.00, categoria: 'frenos', tipo: 'carros', imagen: '💿' },
+            { id: 12, nombre: 'Bujías', precio: 8.00, categoria: 'electrica', imagen: '💡' },
+            { id: 13, nombre: 'Filtro de Combustible', precio: 22.00, categoria: 'motor', imagen: '🔽' },
+            { id: 14, nombre: 'Mangueras Radiador', precio: 35.00, categoria: 'motor', imagen: '🧿' },
+            { id: 15, nombre: 'Agua Radiador', precio: 12.00, categoria: 'motor', imagen: '💧' },
+            { id: 16, nombre: 'Pastilla de Embrague', precio: 95.00, categoria: 'motor', imagen: '🔴' },
+            { id: 17, nombre: 'Cilindro Maestro Freno', precio: 75.00, categoria: 'frenos', tipo: 'carros', imagen: '⚪' },
+            { id: 18, nombre: 'Pastillero de Freno', precio: 45.00, categoria: 'frenos', tipo: 'carros', imagen: '📦' },
+            { id: 19, nombre: 'Alternador', precio: 180.00, categoria: 'electrica', imagen: '⚡' },
+            { id: 20, nombre: 'Motor de Arranque', precio: 220.00, categoria: 'electrica', imagen: '🚀' },
+            { id: 21, nombre: 'Resortes de Suspensión', precio: 85.00, categoria: 'suspension', imagen: '🔀' },
+            { id: 22, nombre: 'Barra Estabilizadora', precio: 110.00, categoria: 'suspension', imagen: '➖' },
+            { id: 23, nombre: 'Rótula de Dirección', precio: 65.00, categoria: 'suspension', imagen: '🎛️' },
+            { id: 24, nombre: 'Amortiguador Trasero', precio: 115.00, categoria: 'suspension', imagen: '📊' },
+            { id: 25, nombre: 'Funda Volante', precio: 35.00, categoria: 'accesorios', imagen: '⭕' },
+            { id: 26, nombre: 'Alfombrilla Piso', precio: 28.00, categoria: 'accesorios', imagen: '🟫' },
+            { id: 27, nombre: 'Protector Puertas', precio: 18.00, categoria: 'accesorios', imagen: '🛡️' },
+            { id: 28, nombre: 'Pedales Deportivos', precio: 55.00, categoria: 'accesorios', imagen: '👟' },
+            { id: 29, nombre: 'Luz de Freno LED', precio: 42.00, categoria: 'electrica', imagen: '🔴' },
+            { id: 30, nombre: 'Faros Delanteros', precio: 280.00, categoria: 'electrica', tipo: 'carros', imagen: '💡' },
+            
+            // MOTOS
+            { id: 31, nombre: 'Pastillas Moto Freio', precio: 15.00, categoria: 'frenos', tipo: 'motos', imagen: '🔲' },
+            { id: 32, nombre: 'Aceite 2T Moto', precio: 18.00, categoria: 'motor', tipo: 'motos', imagen: '🛢️' },
+            { id: 33, nombre: 'Filtro Aire Moto', precio: 12.00, categoria: 'motor', tipo: 'motos', imagen: '🌬️' },
+            { id: 34, nombre: 'Cadena Transmisión', precio: 35.00, categoria: 'motor', tipo: 'motos', imagen: '⛓️' },
+            { id: 35, nombre: 'Sprocket (Piñón)', precio: 28.00, categoria: 'motor', tipo: 'motos', imagen: '⚙️' },
+            { id: 36, nombre: 'Gomas Moto', precio: 45.00, categoria: 'accesorios', tipo: 'motos', imagen: '⭕' },
+            { id: 37, nombre: 'Batería Moto 6V', precio: 55.00, categoria: 'electrica', tipo: 'motos', imagen: '🔋' },
+            { id: 38, nombre: 'Bujía Moto', precio: 5.50, categoria: 'electrica', tipo: 'motos', imagen: '💡' },
+            { id: 39, nombre: 'Cables Embrague', precio: 20.00, categoria: 'motor', tipo: 'motos', imagen: '🔌' },
+            { id: 40, nombre: 'Amortiguador Moto', precio: 85.00, categoria: 'suspension', tipo: 'motos', imagen: '🔧' },
+            { id: 41, nombre: 'Horquilla Delantera', precio: 120.00, categoria: 'suspension', tipo: 'motos', imagen: '🔀' },
+            { id: 42, nombre: 'Disco Freno Moto', precio: 48.00, categoria: 'frenos', tipo: 'motos', imagen: '💿' },
+            { id: 43, nombre: 'Espejo Retrovisor Moto', precio: 22.00, categoria: 'accesorios', tipo: 'motos', imagen: '🪞' },
+            { id: 44, nombre: 'Asiento Moto', precio: 95.00, categoria: 'accesorios', tipo: 'motos', imagen: '🪑' },
+            { id: 45, nombre: 'Manillar Moto', precio: 38.00, categoria: 'accesorios', tipo: 'motos', imagen: '⭕' },
+            
+            // TRANSPORTE PESADO
+            { id: 46, nombre: 'Pastillas Freno Pesado', precio: 85.00, categoria: 'frenos', tipo: 'pesado', imagen: '🔲' },
+            { id: 47, nombre: 'Aceite Motor 15W-40', precio: 58.00, categoria: 'motor', tipo: 'pesado', imagen: '🛢️' },
+            { id: 48, nombre: 'Filtro Aire Pesado', precio: 35.00, categoria: 'motor', tipo: 'pesado', imagen: '🌬️' },
+            { id: 49, nombre: 'Batería 24V Pesada', precio: 320.00, categoria: 'electrica', tipo: 'pesado', imagen: '🔋' },
+            { id: 50, nombre: 'Correa Serpentina', precio: 72.00, categoria: 'motor', tipo: 'pesado', imagen: '⛓️' },
+            { id: 51, nombre: 'Cilindro Maestro Grande', precio: 145.00, categoria: 'frenos', tipo: 'pesado', imagen: '⚪' },
+            { id: 52, nombre: 'Disco Freno Pesado', precio: 125.00, categoria: 'frenos', tipo: 'pesado', imagen: '💿' },
+            { id: 53, nombre: 'Amortiguador Pesado', precio: 320.00, categoria: 'suspension', tipo: 'pesado', imagen: '🔧' },
+            { id: 54, nombre: 'Radiador Pesado', precio: 425.00, categoria: 'motor', tipo: 'pesado', imagen: '💧' },
+            { id: 55, nombre: 'Alternador Pesado', precio: 580.00, categoria: 'electrica', tipo: 'pesado', imagen: '⚡' },
+            { id: 56, nombre: 'Turbina Diesel', precio: 1200.00, categoria: 'motor', tipo: 'pesado', imagen: '💨' },
+            { id: 57, nombre: 'Caja Cambios Pesada', precio: 2500.00, categoria: 'motor', tipo: 'pesado', imagen: '⚙️' },
+            { id: 58, nombre: 'Eje Trasero Pesado', precio: 3200.00, categoria: 'suspension', tipo: 'pesado', imagen: '🔀' },
+            { id: 59, nombre: 'Cabinas (Refacciones)', precio: 4500.00, categoria: 'accesorios', tipo: 'pesado', imagen: '🪑' },
+            { id: 60, nombre: 'Portón Pesado', precio: 800.00, categoria: 'accesorios', tipo: 'pesado', imagen: '🚪' },
+            
+            // ENCARGOS ESPECIALES
+            { id: 61, nombre: 'Encargo: Motor Completo', precio: 850.00, categoria: 'motor', tipo: 'encargos', imagen: '🏭' },
+            { id: 62, nombre: 'Encargo: Caja Cambios', precio: 1500.00, categoria: 'motor', tipo: 'encargos', imagen: '⚙️' },
+            { id: 63, nombre: 'Encargo: Diferencial', precio: 900.00, categoria: 'suspension', tipo: 'encargos', imagen: '🔀' },
+            { id: 64, nombre: 'Encargo: Sistema Eléctrico', precio: 650.00, categoria: 'electrica', tipo: 'encargos', imagen: '⚡' },
+            { id: 65, nombre: 'Encargo: Kit Suspensión', precio: 1200.00, categoria: 'suspension', tipo: 'encargos', imagen: '🔧' },
+            { id: 66, nombre: 'Encargo: Tablero Completo', precio: 780.00, categoria: 'electrica', tipo: 'encargos', imagen: '🎛️' },
+            { id: 67, nombre: 'Encargo: Interior Completo', precio: 2200.00, categoria: 'accesorios', tipo: 'encargos', imagen: '🛋️' },
+            { id: 68, nombre: 'Encargo: Importación Especial', precio: 1500.00, categoria: 'accesorios', tipo: 'encargos', imagen: '📦' },
+            { id: 69, nombre: 'Encargo: Restauración Motor', precio: 2800.00, categoria: 'motor', tipo: 'encargos', imagen: '🔨' },
+            { id: 70, nombre: 'Encargo: Pintura Especial', precio: 950.00, categoria: 'accesorios', tipo: 'encargos', imagen: '🎨' }
+        ];
+
+        let carrito = [];
+
+        // Mapeo de categorías con iconos y colores
+        const categoriasInfo = {
+            'motor': { nombre: 'Motor', icono: '🛢️', color: '#ff9800' },
+            'frenos': { nombre: 'Frenos', icono: '🛑', color: '#f44336' },
+            'suspension': { nombre: 'Suspensión', icono: '🔧', color: '#2196f3' },
+            'electrica': { nombre: 'Eléctrica', icono: '⚡', color: '#ffeb3b' },
+            'accesorios': { nombre: 'Accesorios', icono: '🎁', color: '#9c27b0' }
+        };
+
+        function mostrarProductos(lista = productos) {
+            const grid = document.getElementById('grid-productos');
+            grid.innerHTML = '';
+            
+            lista.forEach(producto => {
+                const catInfo = categoriasInfo[producto.categoria];
+                const div = document.createElement('div');
+                div.className = 'producto-card';
+                div.innerHTML = `
+                    <div class="producto-imagen">${producto.imagen}</div>
+                    <h3>${producto.nombre}</h3>
+                    <p class="categoria" style="background-color: ${catInfo.color}20; border-left: 4px solid ${catInfo.color}">
+                        <span>${catInfo.icono}</span> ${catInfo.nombre}
+                    </p>
+                    <p class="precio">$${producto.precio.toFixed(2)}</p>
+                    <button class="btn-agregar" onclick="agregarAlCarrito(${producto.id})">Agregar al Carrito</button>
+                `;
+                grid.appendChild(div);
+            });
+        }
+
+        // Filtrado y búsqueda avanzados
+        let categoriaSeleccionada = '';
+        let tipoSeleccionado = 'carros';
+
+        // Cambiar pestañas
+        function cambiarPestana(tipo) {
+            tipoSeleccionado = tipo;
+            document.querySelectorAll('.pestana-btn').forEach(btn => btn.classList.remove('activa'));
+            document.querySelector(`[data-pestana="${tipo}"]`).classList.add('activa');
+            limpiarFiltros();
+        }
+
+        function seleccionarCategoria(cat) {
+            categoriaSeleccionada = cat;
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('activo'));
+            document.querySelector(`[data-cat="${cat}"]`).classList.add('activo');
+            aplicarFiltros();
+        }
+
+        function aplicarFiltros() {
+            const buscar = document.getElementById('buscar').value.toLowerCase();
+            const precioMin = parseInt(document.getElementById('precio-min').value);
+            const precioMax = parseInt(document.getElementById('precio-max').value);
+            const ordenar = document.getElementById('ordenar').value;
+
+            // Actualizar valores del rango
+            document.getElementById('precio-min-value').textContent = precioMin;
+            document.getElementById('precio-max-value').textContent = precioMax;
+
+            let filtrados = productos.filter(p => 
+                (p.nombre.toLowerCase().includes(buscar) || buscar === '') &&
+                (categoriaSeleccionada === '' || p.categoria === categoriaSeleccionada) &&
+                (p.precio >= precioMin && p.precio <= precioMax) &&
+                (p.tipo === tipoSeleccionado)
+            );
+
+            // Ordenar
+            if (ordenar === 'precio-asc') {
+                filtrados.sort((a, b) => a.precio - b.precio);
+            } else if (ordenar === 'precio-desc') {
+                filtrados.sort((a, b) => b.precio - a.precio);
+            } else if (ordenar === 'nombre') {
+                filtrados.sort((a, b) => a.nombre.localeCompare(b.nombre));
+            }
+
+            mostrarProductos(filtrados);
+            actualizarResultados(filtrados.length);
+        }
+
+        function limpiarFiltros() {
+            document.getElementById('buscar').value = '';
+            document.getElementById('precio-min').value = 0;
+            document.getElementById('precio-max').value = 300;
+            document.getElementById('ordenar').value = 'relevancia';
+            categoriaSeleccionada = '';
+            document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('activo'));
+            document.querySelector('[data-cat=""]').classList.add('activo');
+            aplicarFiltros();
+        }
+
+        function actualizarResultados(cantidad) {
+            const info = document.getElementById('resultados-info');
+            if (cantidad === 0) {
+                info.innerHTML = '❌ No se encontraron productos con esos filtros';
+                info.style.color = '#666';
+            } else {
+                info.innerHTML = `✅ ${cantidad} producto${cantidad !== 1 ? 's' : ''} encontrado${cantidad !== 1 ? 's' : ''}`;
+                info.style.color = '#333';
+            }
+        }
+
+        // Agregar al carrito
+        function agregarAlCarrito(id) {
+            const producto = productos.find(p => p.id === id);
+            const existente = carrito.find(p => p.id === id);
+            
+            if (existente) {
+                existente.cantidad++;
+            } else {
+                carrito.push({ ...producto, cantidad: 1 });
+            }
+            
+            actualizarCarrito();
+            alert(`✅ ${producto.nombre} agregado al carrito`);
+        }
+
+        // Actualizar vista del carrito
+        function actualizarCarrito() {
+            const items = document.getElementById('carrito-items');
+            const contador = document.getElementById('contador-carrito');
+            const totalPrecio = document.getElementById('total-precio');
+            const btnComprar = document.getElementById('btn-comprar');
+            
+            contador.textContent = carrito.reduce((sum, p) => sum + p.cantidad, 0);
+            
+            if (carrito.length === 0) {
+                items.innerHTML = '<p class="carrito-vacio">Tu carrito está vacío</p>';
+                totalPrecio.textContent = '$0.00';
+                btnComprar.disabled = true;
+                return;
+            }
+            
+            btnComprar.disabled = false;
+            items.innerHTML = carrito.map(p => `
+                <div class="carrito-item">
+                    <div class="item-info">
+                        <h4>${p.nombre}</h4>
+                        <p class="item-precio">$${p.precio.toFixed(2)} x ${p.cantidad}</p>
+                    </div>
+                    <div class="item-controles">
+                        <button onclick="cambiarCantidad(${p.id}, -1)">−</button>
+                        <span>${p.cantidad}</span>
+                        <button onclick="cambiarCantidad(${p.id}, 1)">+</button>
+                        <button onclick="eliminarDelCarrito(${p.id})" class="btn-eliminar">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            const total = carrito.reduce((sum, p) => sum + (p.precio * p.cantidad), 0);
+            totalPrecio.textContent = '$' + total.toFixed(2);
+        }
+
+        // Cambiar cantidad
+        function cambiarCantidad(id, cambio) {
+            const item = carrito.find(p => p.id === id);
+            if (item) {
+                item.cantidad += cambio;
+                if (item.cantidad <= 0) {
+                    eliminarDelCarrito(id);
+                } else {
+                    actualizarCarrito();
+                }
+            }
+        }
+
+        // Eliminar del carrito
+        function eliminarDelCarrito(id) {
+            carrito = carrito.filter(p => p.id !== id);
+            actualizarCarrito();
+        }
+
+        // Limpiar carrito
+        function limpiarCarrito() {
+            if (carrito.length > 0 && confirm('¿Limpiar el carrito?')) {
+                carrito = [];
+                actualizarCarrito();
+            }
+        }
+
+        // Comprar
+        function comprar() {
+            if (carrito.length === 0) return;
+            const total = carrito.reduce((sum, p) => sum + (p.precio * p.cantidad), 0);
+            alert(`✅ Pedido realizado\n\nArticulos: ${carrito.length}\nTotal: $${total.toFixed(2)}\n\nGracias por su compra!`);
+            carrito = [];
+            actualizarCarrito();
+            toggleCarrito();
+        }
+
+        // Toggle carrito
+        function toggleCarrito() {
+            document.getElementById('carrito-panel').classList.toggle('activo');
+        }
+
+        // Scroll suave
+        function scrollTo(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Cerrar carrito al hacer click fuera
+        document.addEventListener('click', (e) => {
+            const carrito = document.getElementById('carrito-panel');
+            const btnCarrito = document.querySelector('.btn-carrito');
+            if (!carrito.contains(e.target) && !btnCarrito.contains(e.target) && carrito.classList.contains('activo')) {
+                toggleCarrito();
+            }
+        });
+
+        // Inicializar
+        aplicarFiltros();
+    </script>
+</body>
+</html>
